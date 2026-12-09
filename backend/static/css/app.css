@@ -1,0 +1,98 @@
+/* ==========================================================================
+   BloodConnect – additions for the Django version.
+   The prototype's look lives in style/forms/dashboard/auth.css; this file only
+   styles markup that is new with server rendering (validation errors, POST
+   forms that replace links, tabs, badges).
+   ========================================================================== */
+
+/* Server-side validation feedback */
+.form-control.is-invalid,
+.filter-select.is-invalid {
+  border-color: var(--color-danger);
+  background-color: #FFFAFA;
+}
+.invalid-feedback {
+  display: none;
+  color: var(--color-danger);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.invalid-feedback.show { display: block; }
+.alert {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+.alert-danger { background: #FFEBEE; border: 1px solid #FFCDD2; color: var(--color-danger); }
+.alert-info { background: var(--color-info-bg); border: 1px solid #B3E5FC; color: var(--color-info); }
+.alert-warning { background: #FFF9C4; border: 1px solid #FFF59D; color: #5D4037; }
+.alert-success { background: #E8F5E9; border: 1px solid #A5D6A7; color: var(--color-success); }
+
+/* POST forms that sit inline with buttons/links */
+.inline-form { display: inline-flex; margin: 0; }
+.inline-form .btn { width: auto; }
+.actions-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Navbar bell badge + avatar image */
+.nav-bell { position: relative; padding: 6px 10px; }
+.nav-bell-count {
+  position: absolute; top: -6px; right: -6px;
+  background: var(--color-primary); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px;
+}
+.nav-user-name { font-weight: 700; font-size: 13.5px; color: var(--color-text); }
+.nav-avatar img, .sidebar-avatar img, .conv-avatar img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+}
+.sidebar-avatar { overflow: hidden; }
+
+/* Status tabs on My Requests */
+.tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.tab-bar .btn.active {
+  background: var(--color-primary); color: #fff; border-color: var(--color-primary);
+}
+
+/* Empty-state card used by several lists */
+.empty-state {
+  background: #fff; border-radius: 12px; padding: 40px; text-align: center;
+  border: 1px solid var(--color-border);
+}
+.empty-state .empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-state p { color: var(--color-text-muted); margin-top: 6px; }
+
+/* Notification rows */
+.notif-unread { border-left: 5px solid var(--color-primary); background: #FFFBFB; }
+.notif-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.notif-actions .btn { font-size: 11px; padding: 3px 10px; }
+
+/* Chat */
+.chat-conv-list a.conv-item { color: inherit; text-decoration: none; }
+.conv-unread {
+  background: var(--color-primary); color: #fff; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; padding: 1px 7px; margin-left: 6px;
+}
+.chat-input-area form { display: flex; gap: 10px; width: 100%; }
+.chat-input-area form input { flex: 1; }
+.message-bubble.sending { opacity: 0.6; }
+.chat-empty { text-align: center; margin: auto; color: var(--color-text-muted); }
+
+/* Request detail layout collapses on small screens */
+.detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.detail-facts {
+  background: var(--color-bg); border-radius: var(--radius-md); padding: 18px; margin: 20px 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.two-col { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
+.interest-grid { display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 24px; }
+@media (max-width: 900px) {
+  .detail-grid, .two-col, .interest-grid { grid-template-columns: 1fr; }
+  .detail-facts { grid-template-columns: 1fr 1fr; }
+}
+
+/* Admin tables */
+.admin-status-select {
+  padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); font-size: 12px;
+}
+.accept-flex { flex: 1; }

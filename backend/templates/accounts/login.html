@@ -1,0 +1,57 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Login - BloodConnect{% endblock %}
+{% block nav_auth %}
+  <span style="font-size:13.5px; color:var(--color-text-muted);">Don't have an account?</span>
+  <a href="{% url 'accounts:signup' %}" class="btn btn-outline btn-sm">Sign Up</a>
+{% endblock %}
+{% block auth_title %}Welcome Back{% endblock %}
+{% block auth_subtitle %}Log in to manage your blood requests & donor actions{% endblock %}
+{% block auth_body %}
+  {% if show_demo %}
+  <!-- Quick demo logins (development only): fill the form with a seeded account -->
+  <div class="demo-box">
+    <div class="demo-title"><span>⚡</span> Quick Demo 1-Click Login:</div>
+    <div class="demo-buttons">
+      <button type="button" class="btn-demo" data-demo-email="john@example.com" data-demo-password="{{ demo_password }}" title="John Doe - Requester & Donor">👤 Requester</button>
+      <button type="button" class="btn-demo" data-demo-email="sarah@example.com" data-demo-password="{{ demo_password }}" title="Sarah Jenkins - Registered Donor">🩸 Donor</button>
+      <button type="button" class="btn-demo" data-demo-email="admin@bloodconnect.org" data-demo-password="{{ demo_password }}" title="Dr. Sharma - Platform Admin">🛡️ Admin</button>
+    </div>
+  </div>
+  <div class="auth-divider"><span>Or enter credentials</span></div>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+    <div id="login-error" class="form-feedback error" style="margin-bottom:14px; background:#FFEBEE; padding:10px; border-radius:var(--radius-sm); border:1px solid #FFCDD2;">{{ form.non_field_errors|join:" " }}</div>
+  {% endif %}
+
+  <form id="login-form" method="post" action="{% url 'accounts:login' %}" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "_input.html" with field=form.identifier id="login-identifier" label="Email Address or Phone Number" placeholder="e.g. john@example.com or 9876543210" required=True extra='autocomplete="username" autofocus' %}
+
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label class="form-label" for="login-password" style="margin-bottom:0;">Password <span class="required">*</span></label>
+        <a href="{% url 'password_reset' %}" style="font-size:12.5px;">Forgot Password?</a>
+      </div>
+      <div class="password-input-group">
+        <input type="password" id="login-password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" placeholder="••••••••" required autocomplete="current-password">
+        <button type="button" class="password-toggle-btn" data-target="login-password" title="Show/Hide Password">👁</button>
+      </div>
+      <div class="invalid-feedback {% if form.password.errors %}show{% endif %}">{{ form.password.errors|join:" " }}</div>
+    </div>
+
+    <div class="form-group" style="margin:16px 0 24px;">
+      <label class="checkbox-label">
+        <input type="checkbox" id="login-remember" name="remember_me" {% if not form.is_bound or form.remember_me.value %}checked{% endif %}>
+        <span>Remember me on this browser</span>
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Log In</button>
+  </form>
+
+  <div class="auth-footer">
+    New to BloodConnect? <a href="{% url 'accounts:signup' %}">Create a free account</a>
+  </div>
+{% endblock %}

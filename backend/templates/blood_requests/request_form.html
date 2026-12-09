@@ -1,0 +1,81 @@
+{% extends "app_base.html" %}
+{% block title %}{% if editing %}Edit {{ req.code }}{% else %}Create Blood Request{% endif %} - BloodConnect{% endblock %}
+{% block main %}
+  <div class="content-header">
+    <div>
+      <h1 class="content-title">{% if editing %}Edit Request {{ req.code }}{% else %}Publish Blood Requirement{% endif %}</h1>
+      <p class="content-subtitle">
+        {% if editing %}Update the details donors see. Matching donors were notified when the request was published.
+        {% else %}Fill in the details below to broadcast an emergency blood request to verified donors.{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="dash-card" style="max-width:860px; margin:0 auto;">
+    {% if form.errors %}<div class="alert alert-danger">Please fill out all required fields and fix the errors below.</div>{% endif %}
+    <form id="create-request-form" method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-row">
+        {% include "_input.html" with field=form.patient_name id="req-patient-name" label="Patient Name" placeholder="e.g. Ramesh Kumar" required=True %}
+        {% include "_select.html" with field=form.blood_group id="req-blood-group" label="Required Blood Group" placeholder="Select Blood Group" required=True %}
+      </div>
+
+      <div class="form-row">
+        {% include "_input.html" with field=form.units id="req-units" type="number" label="Required Units (Pints / Bags)" required=True extra='min="1" max="20"' %}
+        {% include "_input.html" with field=form.required_date id="req-date" type="date" label="Required By Date" required=True %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Emergency Urgency Level <span class="required">*</span></label>
+        <div class="radio-cards-group">
+          {% with current=form.urgency.value %}
+          <label class="radio-card radio-card-critical">
+            <input type="radio" name="urgency" value="Critical" {% if current == 'Critical' %}checked{% endif %}>
+            <div class="radio-card-content">
+              <div style="font-size:18px;">🚨</div><div>Critical</div>
+              <small style="font-size:11px; opacity:0.8;">Surgery / ICU emergency</small>
+            </div>
+          </label>
+          <label class="radio-card radio-card-urgent">
+            <input type="radio" name="urgency" value="Urgent" {% if current == 'Urgent' %}checked{% endif %}>
+            <div class="radio-card-content">
+              <div style="font-size:18px;">⚠️</div><div>Urgent</div>
+              <small style="font-size:11px; opacity:0.8;">Required within 24-48 hrs</small>
+            </div>
+          </label>
+          <label class="radio-card radio-card-normal">
+            <input type="radio" name="urgency" value="Normal" {% if current == 'Normal' %}checked{% endif %}>
+            <div class="radio-card-content">
+              <div style="font-size:18px;">ℹ️</div><div>Normal</div>
+              <small style="font-size:11px; opacity:0.8;">Planned medical procedure</small>
+            </div>
+          </label>
+          {% endwith %}
+        </div>
+        <div class="invalid-feedback {% if form.urgency.errors %}show{% endif %}">{{ form.urgency.errors|join:" " }}</div>
+      </div>
+
+      <div class="form-row">
+        {% include "_input.html" with field=form.hospital_name id="req-hospital-name" label="Hospital Name" placeholder="e.g. City Care Hospital" required=True %}
+        {% include "_input.html" with field=form.contact_number id="req-contact-phone" type="tel" label="Contact Phone Number" placeholder="+91 98765 43210" required=True %}
+      </div>
+
+      <div class="form-row">
+        {% include "_input.html" with field=form.city id="req-city" label="City" placeholder="e.g. Mumbai" required=True %}
+        {% include "_input.html" with field=form.district id="req-district" label="District" placeholder="e.g. Mumbai Suburban" %}
+      </div>
+
+      {% include "_input.html" with field=form.hospital_address id="req-hospital-address" label="Hospital Address & Ward / Floor" placeholder="e.g. 3rd Floor Blood Bank, SV Road, Andheri West" %}
+
+      <div class="form-group">
+        <label class="form-label" for="req-description">Additional Description / Medical Case Summary</label>
+        <textarea id="req-description" name="description" class="form-control" placeholder="Provide any additional clinical instructions, patient bed number, or contact timings.">{{ form.description.value|default_if_none:'' }}</textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:28px; flex-wrap:wrap;">
+        <a href="{% if editing %}{{ req.get_absolute_url }}{% else %}{% url 'blood_requests:dashboard' %}{% endif %}" class="btn btn-secondary btn-sm">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">{% if editing %}💾 Save Changes{% else %}🚀 Publish Blood Request{% endif %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

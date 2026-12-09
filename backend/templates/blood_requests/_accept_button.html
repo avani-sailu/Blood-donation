@@ -1,0 +1,4 @@
+{# Accept button that opens the confirmation popup. Params: req, label, css #}
+<button type="button" class="btn {{ css|default:'btn-primary btn-sm' }}" data-accept
+        data-url="{% url 'blood_requests:accept' req.pk %}" data-patient="{{ req.patient_name }}"
+        data-blood="{{ req.blood_group }}" data-hospital="{{ req.hospital_name }}">{{ label|default:'Accept Request' }}</button>

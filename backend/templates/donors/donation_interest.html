@@ -1,0 +1,80 @@
+{% extends "container_base.html" %}
+{% block title %}Donation Availability Posts - BloodConnect{% endblock %}
+{% block content %}
+  <div class="container" style="padding-top:28px; padding-bottom:60px;">
+    <div class="content-header">
+      <div>
+        <h1 class="content-title">Donor Willingness & Availability</h1>
+        <p class="content-subtitle">Donors publish their upcoming availability so hospital coordinators can reach out proactively.</p>
+      </div>
+    </div>
+
+    <div class="interest-grid">
+      <div>
+        <div class="dash-card">
+          <h3 class="dash-card-title" style="margin-bottom:16px;">Publish Donation Willingness</h3>
+          <form id="donation-interest-form" method="post" novalidate>
+            {% csrf_token %}
+            {% include "_select.html" with field=form.blood_group id="int-blood-group" label="Blood Group" required=True %}
+            {% include "_input.html" with field=form.preferred_location id="int-location" label="Preferred City / Hospital Zones" placeholder="e.g. Andheri, Bandra or Dadar" required=True %}
+            {% include "_input.html" with field=form.availability_date id="int-date" type="date" label="Available From Date" required=True %}
+            {% include "_select.html" with field=form.contact_preference id="int-contact-pref" label="Contact Preference" %}
+            <div class="form-group">
+              <label class="form-label" for="int-notes">Notes / Health Status</label>
+              <textarea id="int-notes" name="additional_info" class="form-control" rows="3" placeholder="e.g. Hemoglobin 14.0, available weekend mornings.">{{ form.additional_info.value|default_if_none:'' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Broadcast Availability</button>
+          </form>
+        </div>
+
+        {% if my_expired %}
+        <div class="dash-card">
+          <h3 class="dash-card-title" style="margin-bottom:10px;">My Expired Posts ({{ my_expired|length }})</h3>
+          <p style="font-size:13px; color:var(--color-text-muted); margin-bottom:12px;">These dates have passed, so the posts are hidden from the public feed.</p>
+          <form method="post" action="{% url 'donors:remove_expired' %}" data-confirm="Remove all your expired posts?">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm btn-block">🗑 Remove Expired Posts</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="dash-card-header" style="margin-bottom:14px;">
+          <h2 class="dash-card-title">Active Donor Availability Broadcasts</h2>
+        </div>
+        <div id="donation-interest-feed">
+          {% for item in posts %}
+            <div class="dash-card" style="margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                  <h3 style="font-size:17px; margin-bottom:4px;">{{ item.user.full_name }}{% if item.user_id == user.pk %} <small style="color:var(--color-text-muted);">(you)</small>{% endif %}</h3>
+                  <div style="font-size:13px; color:var(--color-text-muted);">📍 Preferred Area: <strong>{{ item.preferred_location }}</strong></div>
+                </div>
+                <span class="badge badge-blood">{{ item.blood_group }}</span>
+              </div>
+              <div style="margin:12px 0; font-size:13.5px; color:var(--color-text);">
+                <div>📅 Available on/from: <strong>{{ item.availability_date|date:"M j, Y" }}</strong></div>
+                <div>📞 Contact Preference: <strong>{{ item.get_contact_preference_display }}</strong></div>
+                {% if item.additional_info %}<div style="margin-top:6px; color:var(--color-text-muted); font-size:13px;"><em>"{{ item.additional_info }}"</em></div>{% endif %}
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--color-border-light); padding-top:10px; font-size:11.5px; color:var(--color-text-light); gap:10px; flex-wrap:wrap;">
+                <span>Posted {{ item.created_at|timesince }} ago</span>
+                {% if item.user_id == user.pk %}
+                  <form method="post" action="{% url 'donors:delete_interest' item.pk %}" class="inline-form" data-confirm="Remove this availability post?">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+                  </form>
+                {% elif item.user.donor_profile_or_none %}
+                  {% include "donors/_contact_button.html" with target=item.user css="btn-outline btn-sm" label="Message Donor" %}
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <p style="text-align:center; padding:30px; color:var(--color-text-muted);">No active donation interest posts at the moment.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

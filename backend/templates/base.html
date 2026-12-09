@@ -1,0 +1,66 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BloodConnect{% endblock %}</title>
+  <link rel="icon" href="{% static 'assets/images/logo-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  {% with url_name=request.resolver_match.url_name %}
+  <header class="main-header">
+    <div class="container navbar">
+      <a href="{% url 'blood_requests:home' %}" class="nav-brand">
+        <img src="{% static 'assets/images/logo.png' %}" alt="BloodConnect AI Logo" class="nav-logo">
+        <div class="nav-title-group">
+          {% block brand %}
+          <span class="nav-title">BloodConnect <span style="color:var(--color-primary); font-size:17px;">AI</span></span>
+          <span class="nav-tagline">Smart Donor & Notification System</span>
+          {% endblock %}
+        </div>
+      </a>
+
+      {% block nav_links %}{% endblock %}
+
+      <div class="nav-auth-buttons" id="navbar-auth-section">
+        {% block nav_auth %}
+          {% if user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" class="btn btn-outline btn-sm nav-bell" title="Notifications">
+              🔔{% if unread_notifications_count %}<span class="nav-bell-count">{{ unread_notifications_count }}</span>{% endif %}
+            </a>
+            <a href="{% if user.is_platform_admin %}{% url 'adminpanel:dashboard' %}{% else %}{% url 'blood_requests:dashboard' %}{% endif %}" class="nav-user-chip">
+              <div class="nav-avatar">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{{ user.initial }}{% endif %}</div>
+              <span class="nav-user-name">{{ user.first_name_display }}</span>
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-secondary btn-sm" style="padding: 6px 12px;">Logout</button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Login</a>
+            <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+          {% endif %}
+        {% endblock %}
+      </div>
+
+      {% block hamburger %}{% endblock %}
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+  {% block footer %}{% endblock %}
+  {% endwith %}
+
+  <div id="djangoMessages" hidden>
+    {% for message in messages %}<div data-level="{{ message.level_tag }}">{{ message }}</div>{% endfor %}
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

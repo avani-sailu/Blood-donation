@@ -1,0 +1,83 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Messaging System - BloodConnect{% endblock %}
+{% block main %}
+  <div class="content-header">
+    <div>
+      <h1 class="content-title">Donor & Requester Coordination Chat</h1>
+      <p class="content-subtitle">Live coordination between patients, family requesters, and accepted voluntary donors.</p>
+    </div>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-conversations">
+      <div class="chat-search-bar">
+        <input type="text" id="chat-search" class="form-control" placeholder="Search conversations..." style="padding:8px 12px; font-size:13px;">
+      </div>
+      <ul class="chat-conv-list" id="chat-conversations-list">
+        {% for c in conversations %}
+          <li>
+            <a href="?c={{ c.pk }}" class="conv-item {% if active and c.pk == active.pk %}active{% endif %}" data-search="{{ c.partner.full_name|lower }} {% if c.request %}{{ c.request.code|lower }} {{ c.request.patient_name|lower }}{% endif %}">
+              <div class="conv-avatar">{% if c.partner.avatar %}<img src="{{ c.partner.avatar.url }}" alt="">{% else %}{{ c.partner.initial }}{% endif %}</div>
+              <div class="conv-details">
+                <div class="conv-name-row">
+                  <span class="conv-name">{{ c.partner.full_name }}{% if c.unread %}<span class="conv-unread">{{ c.unread }}</span>{% endif %}</span>
+                  <span class="conv-time">{% if c.last %}{{ c.last.sent_at|timesince }}{% endif %}</span>
+                </div>
+                <div class="conv-preview">{% if c.request %}[{{ c.request.code }}] {% endif %}{{ c.last.content|default:"Tap to start conversation..."|truncatechars:60 }}</div>
+              </div>
+            </a>
+          </li>
+        {% empty %}
+          <li style="padding:20px; font-size:13px; color:var(--color-text-muted); text-align:center;">
+            No conversations yet. Chats open when a donor accepts a request, or when you contact a donor.
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="chat-main">
+      <div class="chat-header">
+        <div>
+          <h3 id="chat-header-user-name" style="font-size:16px;">{% if active %}{{ active.partner.full_name }}{% else %}Chat{% endif %}</h3>
+          <span id="chat-header-subtitle" style="font-size:12px; color:var(--color-success);">
+            {% if active %}{% if active.partner.blood_group %}Blood: {{ active.partner.blood_group }} | {% endif %}{{ active.partner.city|default:"" }}
+              {% if active.request %} · about <a href="{{ active.request.get_absolute_url }}">{{ active.request.code }} ({{ active.request.patient_name }})</a>{% endif %}
+            {% else %}Select a conversation{% endif %}
+          </span>
+        </div>
+        <a href="{% url 'blood_requests:list' %}" class="btn btn-outline btn-sm" style="font-size:11px; padding:3px 10px;">Browse Requests</a>
+      </div>
+
+      <div class="chat-messages" id="chat-messages-container"
+           {% if active %}data-poll-url="{% url 'messaging:poll' active.pk %}"{% endif %}>
+        {% for m in thread %}
+          <div class="message-bubble {% if m.sender_id == user.pk %}message-outgoing{% else %}message-incoming{% endif %}" data-id="{{ m.pk }}">
+            <div>{{ m.content|linebreaksbr }}</div>
+            <span class="message-time">{{ m.sent_at|date:"d M, H:i" }}</span>
+          </div>
+        {% empty %}
+          <div class="chat-empty" id="chat-empty">
+            <div style="font-size:32px; margin-bottom:8px;">💬</div>
+            {% if active %}<p>No messages yet with {{ active.partner.full_name }}.</p><small>Send a greeting to start coordinating!</small>
+            {% else %}<p>No conversation selected.</p>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="chat-input-area">
+        {% if active %}
+        <form id="chat-form" method="post" action="{% url 'messaging:send' active.pk %}">
+          {% csrf_token %}
+          <input type="text" id="chat-text-input" name="content" maxlength="2000" autocomplete="off" required
+                 placeholder="Type your message here... (e.g. Can you reach the hospital tomorrow at 9 AM?)">
+          <button id="chat-send-btn" type="submit" class="btn btn-primary btn-sm" style="padding:10px 22px;">Send ✈</button>
+        </form>
+        {% else %}
+          <input type="text" disabled placeholder="Select a conversation to start messaging">
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/messages.js' %}"></script>{% endblock %}

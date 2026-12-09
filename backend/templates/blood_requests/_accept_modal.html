@@ -1,0 +1,32 @@
+{# Confirmation popup for accepting a request (PRD Module 8 steps 4–5). JS fills in the action and patient text. #}
+<div class="modal-overlay" id="accept-modal">
+  <div class="modal-dialog">
+    <form method="post" action="" id="accept-form">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h3 class="modal-title">Confirm Blood Donation Acceptance</h3>
+        <button type="button" class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:14px; font-size:14.5px;">
+          You are confirming your availability to donate blood for <strong id="accept-patient"></strong>
+          (<span id="accept-blood"></span>) at <strong id="accept-hospital"></strong>.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="accept-note">Availability / Note to Requester</label>
+          <textarea id="accept-note" name="note" class="form-control" rows="3" maxlength="1000" placeholder="e.g. I am available tomorrow at 9:00 AM. Contact me anytime."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="accept-eligibility-check" name="confirm_eligibility" required>
+            <span>I confirm I am medically eligible to donate blood (weight 50kg+, good health, no recent illness) and available on the required date.</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Confirm Acceptance</button>
+      </div>
+    </form>
+  </div>
+</div>

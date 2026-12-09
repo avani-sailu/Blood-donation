@@ -1,0 +1,69 @@
+{% extends "container_base.html" %}
+{% block title %}{{ donor.user.full_name }} - Donor Profile - BloodConnect{% endblock %}
+{% block content %}
+  <div class="container" style="padding-top:28px; padding-bottom:60px;">
+    <div style="margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+      <a href="{% url 'donors:find' %}" class="btn btn-secondary btn-sm">← Back to Find Donors</a>
+      <a href="{% url 'blood_requests:dashboard' %}" class="btn btn-outline btn-sm">My Dashboard</a>
+    </div>
+
+    <div id="donor-profile-container" style="max-width:800px; margin:0 auto;">
+      <div class="dash-card" style="text-align:center; padding:36px 24px; margin-bottom:24px;">
+        <div class="sidebar-avatar" style="width:72px; height:72px; font-size:30px; margin:0 auto 16px;">
+          {% if donor.user.avatar %}<img src="{{ donor.user.avatar.url }}" alt="">{% else %}{{ donor.user.initial }}{% endif %}
+        </div>
+        <h2 style="font-size:24px; margin-bottom:4px;">{{ donor.user.full_name }}</h2>
+        <p style="color:var(--color-text-muted); margin-bottom:16px;">📍 {{ donor.user.location|default:"Location not set" }}</p>
+
+        <div style="display:inline-flex; gap:12px; margin-bottom:24px; flex-wrap:wrap; justify-content:center;">
+          <span class="badge badge-blood" style="font-size:16px; padding:6px 18px;">{{ donor.blood_group|default:"?" }}</span>
+          <span class="badge {% if donor.is_available %}urgency-normal{% else %}status-cancelled{% endif %}" style="font-size:14px; padding:6px 14px;">
+            {% if donor.is_available %}🟢 Available to Donate{% else %}⚪ Busy / Unavailable{% endif %}
+          </span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; max-width:400px; margin:0 auto 24px;">
+          <div style="background:var(--color-bg); padding:14px; border-radius:var(--radius-md);">
+            <div style="font-size:22px; font-weight:800; color:var(--color-primary);">{{ donor.total_donations }}</div>
+            <div style="font-size:12px; color:var(--color-text-muted);">Total Blood Donations</div>
+          </div>
+          <div style="background:var(--color-bg); padding:14px; border-radius:var(--radius-md);">
+            <div style="font-size:16px; font-weight:800;">{{ donor.last_donation_date|date:"M j, Y"|default:"Not recorded" }}</div>
+            <div style="font-size:12px; color:var(--color-text-muted);">Last Donation Date</div>
+          </div>
+        </div>
+
+        {% if is_self %}
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline btn-lg">Edit My Profile</a>
+        {% else %}
+          <div style="max-width:320px; margin:0 auto;">
+            {% include "donors/_contact_button.html" with target=donor.user css="btn-primary btn-lg" label="💬 Contact This Donor" %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="dash-card">
+        <h3 class="dash-card-title">Verified Donation History</h3>
+        {% if history %}
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Hospital / Camp</th><th>Date</th><th>Units</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for h in history %}
+                  <tr>
+                    <td><strong>{{ h.hospital_name }}</strong></td>
+                    <td>{{ h.donation_date|date:"M j, Y" }}</td>
+                    <td>{{ h.units }} Unit</td>
+                    <td><span class="badge status-completed">{{ h.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--color-text-muted); padding:16px 0; font-size:13.5px;">No recorded public donation records yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

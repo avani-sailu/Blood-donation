@@ -1,0 +1,11 @@
+{# <select> with choices. Params: field, id, label, required, placeholder (adds an empty first option) #}
+<div class="form-group">
+  <label class="form-label" for="{{ id }}">{{ label }}{% if required %} <span class="required">*</span>{% endif %}</label>
+  <select id="{{ id }}" name="{{ field.html_name }}" class="form-control {% if field.errors %}is-invalid{% endif %}" {% if required %}required{% endif %}>
+    {% if placeholder %}<option value="" {% if not field.value %}selected{% endif %} disabled>{{ placeholder }}</option>{% endif %}
+    {% for value, text in field.field.choices %}{% if value != '' %}
+      <option value="{{ value }}" {% if field.value|stringformat:'s' == value|stringformat:'s' %}selected{% endif %}>{{ text }}</option>
+    {% endif %}{% endfor %}
+  </select>
+  <div class="invalid-feedback {% if field.errors %}show{% endif %}">{{ field.errors|join:" " }}</div>
+</div>

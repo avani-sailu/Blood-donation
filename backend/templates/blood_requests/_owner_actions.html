@@ -1,0 +1,22 @@
+{# Requester's lifecycle buttons for one request. Params: req, next (URL to come back to) #}
+<div class="actions-row" style="justify-content:flex-end;">
+  {% if req.is_editable %}
+    <a href="{% url 'blood_requests:edit' req.pk %}" class="btn btn-outline btn-sm">✏️ Edit</a>
+  {% endif %}
+  {% if req.status == 'Donor Selected' %}
+    <form method="post" action="{% url 'blood_requests:start_progress' req.pk %}" class="inline-form">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-outline btn-sm">▶ Mark In Progress</button>
+    </form>
+  {% endif %}
+  {% if not req.is_closed %}
+    <form method="post" action="{% url 'blood_requests:complete' req.pk %}" class="inline-form" data-confirm="Mark this request as Completed?">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
+    </form>
+    <form method="post" action="{% url 'blood_requests:cancel' req.pk %}" class="inline-form" data-confirm="Are you sure you want to cancel this request?">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-secondary btn-sm">Cancel</button>
+    </form>
+  {% endif %}
+</div>

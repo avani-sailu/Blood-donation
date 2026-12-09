@@ -1,0 +1,77 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}User Registration - BloodConnect{% endblock %}
+{% block nav_auth %}
+  <span style="font-size:13.5px; color:var(--color-text-muted);">Already registered?</span>
+  <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Log In</a>
+{% endblock %}
+{% block card_class %}auth-card-wide{% endblock %}
+{% block auth_title %}Create BloodConnect Account{% endblock %}
+{% block auth_subtitle %}Join thousands of donors and requesters saving lives every day{% endblock %}
+{% block auth_body %}
+  {% if form.errors %}<div class="alert alert-danger">Please fill in all required fields and fix the errors below.</div>{% endif %}
+  <form id="signup-form" method="post" action="{% url 'accounts:signup' %}" novalidate>
+    {% csrf_token %}
+    <div class="form-row">
+      {% include "_input.html" with field=form.full_name id="signup-fullname" label="Full Name" placeholder="e.g. Rahul Sharma" required=True extra='autocomplete="name"' %}
+      {% include "_input.html" with field=form.email id="signup-email" type="email" label="Email Address" placeholder="rahul@example.com" required=True extra='autocomplete="email"' %}
+    </div>
+
+    <div class="form-row">
+      {% include "_input.html" with field=form.phone id="signup-phone" type="tel" label="Phone Number" placeholder="+91 98765 43210" required=True extra='autocomplete="tel"' %}
+      {% include "_select.html" with field=form.blood_group id="signup-bloodgroup" label="Blood Group" placeholder="Select Blood Group" required=True %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="signup-password">Password <span class="required">*</span></label>
+        <div class="password-input-group">
+          <input type="password" id="signup-password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" placeholder="Minimum 6 characters" required autocomplete="new-password">
+          <button type="button" class="password-toggle-btn" data-target="signup-password">👁</button>
+        </div>
+        <div class="password-strength">
+          <div class="strength-bar"><div class="strength-progress" id="strength-progress"></div></div>
+          <span class="strength-text" id="strength-text">Password strength indicator</span>
+        </div>
+        <div class="invalid-feedback {% if form.password.errors %}show{% endif %}">{{ form.password.errors|join:" " }}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="signup-confirm">Confirm Password <span class="required">*</span></label>
+        <div class="password-input-group">
+          <input type="password" id="signup-confirm" name="confirm_password" class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}" placeholder="Re-enter password" required autocomplete="new-password">
+          <button type="button" class="password-toggle-btn" data-target="signup-confirm">👁</button>
+        </div>
+        <div class="invalid-feedback {% if form.confirm_password.errors %}show{% endif %}" id="confirm-feedback">{{ form.confirm_password.errors|join:" " }}</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      {% include "_input.html" with field=form.date_of_birth id="signup-dob" type="date" label="Date of Birth" required=True %}
+      {% include "_select.html" with field=form.gender id="signup-gender" label="Gender" required=True %}
+    </div>
+
+    <div class="form-row-3">
+      {% include "_input.html" with field=form.state id="signup-state" label="State" placeholder="Maharashtra" required=True %}
+      {% include "_input.html" with field=form.district id="signup-district" label="District" placeholder="Mumbai Suburban" required=True %}
+      {% include "_input.html" with field=form.city id="signup-city" label="City" placeholder="Mumbai" required=True %}
+    </div>
+
+    {% include "_input.html" with field=form.address id="signup-address" label="Residential Address" placeholder="Apartment, Street address, Area" extra='autocomplete="street-address"' %}
+
+    <div style="background:#FFF5F5; border:1px solid #FFCDD2; padding:16px; border-radius:var(--radius-md); margin: 20px 0;">
+      <label class="checkbox-label" style="font-weight:700;">
+        <input type="checkbox" id="signup-is-donor" name="is_donor" {% if form.is_donor.value %}checked{% endif %}>
+        <span>Register me as an available Blood Donor on BloodConnect</span>
+      </label>
+      <p style="font-size:12.5px; color:var(--color-text-muted); margin-top:4px; margin-left:27px;">
+        You will receive instant alerts when a critical patient in your city requires your blood group.
+      </p>
+      <div class="invalid-feedback {% if form.is_donor.errors %}show{% endif %}" style="margin-left:27px;">{{ form.is_donor.errors|join:" " }}</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Complete Registration</button>
+  </form>
+
+  <div class="auth-footer">
+    Already have an account? <a href="{% url 'accounts:login' %}">Log In here</a>
+  </div>
+{% endblock %}
