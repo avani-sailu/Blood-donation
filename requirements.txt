@@ -1,0 +1,7 @@
+# BloodConnect – Python dependencies (Python 3.9+)
+# Install from the repository root:  pip install -r requirements.txt
+Django>=4.2,<4.3
+Pillow>=10.0
+
+# Exact versions tested:
+#   asgiref==3.11.1  Django==4.2.30  pillow==11.3.0  sqlparse==0.5.5  typing_extensions==4.16.0
