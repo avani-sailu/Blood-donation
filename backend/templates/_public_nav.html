@@ -1,0 +1,6 @@
+<ul class="nav-menu" id="navbar-menu">
+  <li><a href="{% url 'blood_requests:home' %}" class="nav-link {% if url_name == 'home' %}active{% endif %}">Home</a></li>
+  <li><a href="{% url 'blood_requests:list' %}" class="nav-link {% if url_name == 'list' %}active{% endif %}">Blood Requests</a></li>
+  <li><a href="{% url 'donors:find' %}" class="nav-link {% if url_name == 'find' %}active{% endif %}">Find Donors</a></li>
+  <li><a href="{% url 'donors:interest' %}" class="nav-link {% if url_name == 'interest' %}active{% endif %}">Donation Posts</a></li>
+</ul>

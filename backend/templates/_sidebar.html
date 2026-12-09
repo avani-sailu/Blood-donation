@@ -1,0 +1,63 @@
+{# Sidebar navigation (PRD Module 5). Expects url_name from base.html. #}
+<aside class="sidebar">
+  <div class="sidebar-profile">
+    <div class="sidebar-avatar">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{{ user.initial }}{% endif %}</div>
+    <div class="sidebar-user-info">
+      <div class="sidebar-user-name">{{ user.full_name }}</div>
+      <div class="sidebar-user-role">
+        <span>{{ user.role_title }}</span>
+        {% if user.blood_group %}<span class="badge badge-blood" style="font-size:10px; padding:1px 6px;">{{ user.blood_group }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{% url 'blood_requests:dashboard' %}" class="sidebar-link {% if url_name == 'dashboard' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>📊</span> Dashboard</div>
+    </a>
+    <a href="{% url 'blood_requests:create' %}" class="sidebar-link {% if url_name == 'create' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>➕</span> Create Request</div>
+    </a>
+    <a href="{% url 'blood_requests:list' %}" class="sidebar-link">
+      <div class="sidebar-link-content"><span>🔍</span> View Blood Requests</div>
+    </a>
+    <a href="{% url 'blood_requests:my_requests' %}" class="sidebar-link {% if url_name == 'my_requests' or url_name == 'edit' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>📋</span> My Requests</div>
+    </a>
+    <a href="{% url 'donors:find' %}" class="sidebar-link">
+      <div class="sidebar-link-content"><span>🩸</span> Find Donors</div>
+    </a>
+    <a href="{% url 'blood_requests:accepted_requests' %}" class="sidebar-link {% if url_name == 'accepted_requests' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>🤝</span> Accepted Requests</div>
+    </a>
+    <a href="{% url 'donors:interest' %}" class="sidebar-link">
+      <div class="sidebar-link-content"><span>📅</span> Donation Availability</div>
+    </a>
+    <a href="{% url 'notifications:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>🔔</span> Notifications</div>
+      {% if unread_notifications_count %}<span class="sidebar-badge">{{ unread_notifications_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'messaging:inbox' %}" class="sidebar-link {% if request.resolver_match.app_name == 'messaging' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>💬</span> Messages</div>
+      {% if unread_messages_count %}<span class="sidebar-badge">{{ unread_messages_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="sidebar-link {% if url_name == 'profile' %}active{% endif %}">
+      <div class="sidebar-link-content"><span>👤</span> My Profile</div>
+    </a>
+    <a href="{% url 'accounts:profile' %}#settings" class="sidebar-link">
+      <div class="sidebar-link-content"><span>⚙️</span> Settings</div>
+    </a>
+    {% if user.is_platform_admin %}
+    <a href="{% url 'adminpanel:dashboard' %}" class="sidebar-link">
+      <div class="sidebar-link-content"><span>🛡️</span> Admin Dashboard</div>
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-block btn-sm">🚪 Logout</button>
+    </form>
+  </div>
+</aside>

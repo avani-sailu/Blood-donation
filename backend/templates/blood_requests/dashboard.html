@@ -1,0 +1,107 @@
+{% extends "app_base.html" %}
+{% block title %}User Dashboard - BloodConnect{% endblock %}
+{% block main %}
+  <div class="content-header">
+    <div>
+      <h1 class="content-title">Welcome, <span id="dash-welcome-name">{{ user.full_name }}</span> 👋</h1>
+      <p class="content-subtitle" id="dash-welcome-subtitle">
+        Blood Group: <strong>{{ user.blood_group|default:"Not set" }}</strong> | Location: {{ user.location|default:"Not set" }}
+        {% if donor_profile %} | Donor status: <strong style="color:{% if donor_profile.is_available %}var(--color-success){% else %}#757575{% endif %};">{{ donor_profile.availability_status }}</strong>{% endif %}
+      </p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-sm">➕ Create Request</a>
+      <a href="{% url 'blood_requests:list' %}" class="btn btn-outline btn-sm">Browse Requests</a>
+    </div>
+  </div>
+
+  <div class="stats-cards-grid">
+    <div class="stat-widget">
+      <div class="stat-widget-content"><h3 id="stat-total-requests">{{ stats.total }}</h3><p>My Blood Requests</p></div>
+      <div class="stat-widget-icon stat-icon-red">🩸</div>
+    </div>
+    <div class="stat-widget">
+      <div class="stat-widget-content"><h3 id="stat-active-requests">{{ stats.active }}</h3><p>Active Requests</p></div>
+      <div class="stat-widget-icon stat-icon-blue">⏱️</div>
+    </div>
+    <div class="stat-widget">
+      <div class="stat-widget-content"><h3 id="stat-interested-donors">{{ stats.interested_donors }}</h3><p>Interested Donors</p></div>
+      <div class="stat-widget-icon stat-icon-amber">👥</div>
+    </div>
+    <div class="stat-widget">
+      <div class="stat-widget-content"><h3 id="stat-completed-requests">{{ stats.completed }}</h3><p>Completed Requests</p></div>
+      <div class="stat-widget-icon stat-icon-green">✓</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid-2">
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h2 class="dash-card-title">Recent Blood Requests</h2>
+        <a href="{% url 'blood_requests:list' %}" class="btn btn-outline btn-sm" style="font-size:12px; padding:4px 10px;">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr><th>Req ID</th><th>Patient & Hospital</th><th>Blood</th><th>Units</th><th>Urgency</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="dash-recent-requests">
+            {% for req in recent_requests %}
+              <tr>
+                <td><strong>{{ req.code }}</strong></td>
+                <td>
+                  <div style="font-weight:700;">{{ req.patient_name }}</div>
+                  <div style="font-size:12px; color:var(--color-text-muted);">{{ req.hospital_name }}, {{ req.city }}</div>
+                </td>
+                <td><span class="badge badge-blood">{{ req.blood_group }}</span></td>
+                <td><strong>{{ req.units }}</strong> Unit(s)</td>
+                <td><span class="badge {{ req.urgency_css }}">{{ req.urgency }}</span></td>
+                <td><span class="badge {{ req.status_css }}">{{ req.status }}</span></td>
+                <td><a href="{{ req.get_absolute_url }}" class="btn btn-outline btn-sm">View Details</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--color-text-muted);">No blood requests found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title">Recent Notifications</h2>
+          <a href="{% url 'notifications:list' %}" style="font-size:12.5px; font-weight:700;">View All</a>
+        </div>
+        <div id="dash-recent-notifications">
+          {% for n in recent_notifications %}
+            <div style="padding:12px 14px; border-bottom:1px solid var(--color-border-light); display:flex; gap:12px; align-items:flex-start; {% if not n.is_read %}background:#FFF9F9;{% endif %}">
+              <span style="font-size:18px;">{{ n.icon }}</span>
+              <div style="flex-grow:1;">
+                <div style="font-weight:700; font-size:13.5px;">{{ n.title }}</div>
+                <div style="font-size:12.5px; color:var(--color-text-muted); margin:2px 0;">{{ n.message }}</div>
+                <div style="font-size:11px; color:var(--color-text-light);">{{ n.created_at|timesince }} ago</div>
+              </div>
+              {% if n.link %}
+              <form method="post" action="{% url 'notifications:open' n.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="font-size:11px; padding:4px 8px;">View</button>
+              </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p style="padding:20px; color:var(--color-text-muted); text-align:center;">No recent notifications.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="dash-card" style="background:linear-gradient(135deg, #FFF5F5 0%, #FFFFFF 100%); border:1px solid #FFCDD2;">
+        <h3 style="font-size:16px; color:var(--color-primary-dark); margin-bottom:8px;">Ready to Donate?</h3>
+        <p style="font-size:13px; color:var(--color-text-muted); margin-bottom:14px;">
+          Publish your upcoming availability to notify local hospitals and coordinators in advance.
+        </p>
+        <a href="{% url 'donors:interest' %}" class="btn btn-primary btn-sm">Post Availability</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

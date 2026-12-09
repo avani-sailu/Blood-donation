@@ -1,0 +1,9 @@
+{# POST form that opens a chat with a donor. Params: target (user), label, css #}
+{% if target.pk != user.pk %}
+<form method="post" action="{% url 'messaging:start' %}" class="inline-form" style="{{ style|default:'' }}">
+  {% csrf_token %}
+  <input type="hidden" name="user_id" value="{{ target.pk }}">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="btn {{ css|default:'btn-primary btn-sm' }}" style="width:100%;">{{ label|default:'Contact' }}</button>
+</form>
+{% endif %}

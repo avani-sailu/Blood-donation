@@ -1,0 +1,10 @@
+{% comment %}Text-like input in the prototype's markup with server-side errors.
+   Params: field, id, label, type (default text), placeholder, required,
+   extra (raw attributes — template literals only, never user data){% endcomment %}
+<div class="form-group">
+  <label class="form-label" for="{{ id }}">{{ label }}{% if required %} <span class="required">*</span>{% endif %}</label>
+  <input type="{{ type|default:'text' }}" id="{{ id }}" name="{{ field.html_name }}"
+         value="{% if type == 'date' %}{{ field.value|date:'Y-m-d'|default:field.value|default_if_none:'' }}{% else %}{{ field.value|default_if_none:'' }}{% endif %}" placeholder="{{ placeholder|default:'' }}"
+         class="form-control {% if field.errors %}is-invalid{% endif %}" {% if required %}required{% endif %} {{ extra|default:''|safe }}>
+  <div class="invalid-feedback {% if field.errors %}show{% endif %}">{{ field.errors|join:" " }}</div>
+</div>

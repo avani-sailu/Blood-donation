@@ -1,0 +1,54 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Notifications - BloodConnect{% endblock %}
+{% block main %}
+  <div class="content-header">
+    <div>
+      <h1 class="content-title">Notifications Center</h1>
+      <p class="content-subtitle">You have <strong id="notif-count-display">{{ unread_notifications_count|default:0 }}</strong> unread notification{{ unread_notifications_count|pluralize }}.</p>
+    </div>
+    {% if unread_notifications_count %}
+    <form method="post" action="{% url 'notifications:mark_all_read' %}" class="inline-form">
+      {% csrf_token %}
+      <button id="notif-mark-all" type="submit" class="btn btn-outline btn-sm">✓ Mark All as Read</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div id="notifications-list" style="max-width:850px;">
+    {% for n in notifications %}
+      <div class="dash-card {% if not n.is_read %}notif-unread{% endif %}" data-notification style="margin-bottom:12px; padding:16px 20px; display:flex; gap:16px; align-items:center;">
+        <div style="font-size:24px; flex-shrink:0;">{{ n.icon }}</div>
+        <div style="flex-grow:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h4 style="font-size:15px; font-weight:700;">{{ n.title }}</h4>
+            <span style="font-size:11.5px; color:var(--color-text-light); white-space:nowrap;" title="{{ n.created_at|date:'d M Y, H:i' }}">{{ n.created_at|timesince }} ago</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--color-text-muted); margin:4px 0 8px;">{{ n.message }}</p>
+          <div class="notif-actions">
+            {% if n.link %}
+              <form method="post" action="{% url 'notifications:open' n.pk %}" class="inline-form">
+                {% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">View Details</button>
+              </form>
+            {% endif %}
+            {% if not n.is_read %}
+              <form method="post" action="{% url 'notifications:mark_read' n.pk %}" class="inline-form" data-ajax="mark-read">
+                {% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{% url 'notifications:delete' n.pk %}" class="inline-form" data-ajax="delete">
+              {% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm" style="color:var(--color-danger);">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon">🔔</div>
+        <h3>You're all caught up!</h3>
+        <p>No notifications at this time.</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/notifications.js' %}"></script>{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "app_base.html" %}
+{% block title %}Accepted Requests - BloodConnect{% endblock %}
+{% block main %}
+  <div class="content-header">
+    <div>
+      <h1 class="content-title">Requests I Accepted</h1>
+      <p class="content-subtitle">Manage patient requests you have volunteered to donate blood for.</p>
+    </div>
+    <a href="{% url 'blood_requests:list' %}" class="btn btn-outline btn-sm">Browse More Requests</a>
+  </div>
+
+  <div id="accepted-requests-list">
+    {% for acc in acceptances %}{% with req=acc.request %}
+      <div class="dash-card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="badge {{ acc.status_css }}" style="margin-bottom:6px;">Your Acceptance: {{ acc.status }}</span>
+            <h3 style="font-size:20px; margin:4px 0;">{{ req.patient_name }} <span class="req-id" style="font-size:12px;">{{ req.code }}</span></h3>
+            <p style="color:var(--color-text-muted); font-size:13.5px;">🏥 {{ req.hospital_name }}, {{ req.city }}{% if req.hospital_address %} — {{ req.hospital_address }}{% endif %}</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-blood">{{ req.blood_group }}</span>
+            <span class="badge {{ req.status_css }}">{{ req.status }}</span>
+          </div>
+        </div>
+
+        <p style="font-size:13px; color:var(--color-text-muted); margin:12px 0;">
+          <strong>Requester:</strong> {{ req.requester.full_name }}{% if acc.status != 'Withdrawn' %} · <a href="tel:{{ req.contact_number }}">{{ req.contact_number }}</a>{% endif %}<br>
+          <strong>Needed by:</strong> {{ req.required_date|date:"M j, Y" }} · <strong>Units:</strong> {{ req.units }}<br>
+          <strong>Your Availability Note:</strong> {{ acc.note|default:"None" }}<br>
+          <small>Accepted {{ acc.accepted_at|timesince }} ago</small>
+        </p>
+
+        <div style="display:flex; gap:10px; justify-content:flex-end; border-top:1px solid var(--color-border-light); padding-top:12px; flex-wrap:wrap;">
+          <a href="{{ req.get_absolute_url }}" class="btn btn-outline btn-sm">View Details</a>
+          {% if acc.status != 'Withdrawn' %}
+          <form method="post" action="{% url 'messaging:start' %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="user_id" value="{{ req.requester_id }}">
+            <input type="hidden" name="request_id" value="{{ req.pk }}">
+            <button type="submit" class="btn btn-primary btn-sm">💬 Message Requester</button>
+          </form>
+          {% endif %}
+          {% if acc.can_withdraw %}
+          <form method="post" action="{% url 'blood_requests:withdraw' acc.pk %}" class="inline-form" data-confirm="Withdraw your interest in this request?">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Withdraw Interest</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endwith %}{% empty %}
+      <div class="empty-state">
+        <p style="font-size:16px;">You have not accepted any blood requests yet.</p>
+        <a href="{% url 'blood_requests:list' %}" class="btn btn-primary btn-sm" style="margin-top:14px;">Browse Open Requests</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="dash-card">
+    <h3 class="dash-card-title">Completed Donation Records</h3>
+    <div class="table-responsive" style="margin-top:14px;">
+      <table class="data-table">
+        <thead><tr><th>Hospital / Center</th><th>Date</th><th>Units</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in donations %}
+            <tr>
+              <td><strong>{{ r.hospital_name }}</strong>{% if r.request %} <span class="req-id" style="font-size:11px;">{{ r.request.code }}</span>{% endif %}</td>
+              <td>{{ r.donation_date|date:"M j, Y" }}</td>
+              <td>{{ r.units }} Unit(s)</td>
+              <td><span class="badge status-completed">{{ r.status }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" style="text-align:center; padding:20px; color:var(--color-text-muted);">No completed donations recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

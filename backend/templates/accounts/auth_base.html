@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block content %}
+  <main class="auth-wrapper">
+    <div class="auth-card {% block card_class %}{% endblock %}">
+      <div class="auth-header">
+        <img src="{% static 'assets/images/logo.png' %}" alt="BloodConnect" class="auth-logo">
+        <h1 class="auth-title">{% block auth_title %}{% endblock %}</h1>
+        <p class="auth-subtitle">{% block auth_subtitle %}{% endblock %}</p>
+      </div>
+      {% block auth_body %}{% endblock %}
+    </div>
+  </main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/auth.js' %}"></script>{% endblock %}

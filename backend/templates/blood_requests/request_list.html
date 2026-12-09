@@ -1,0 +1,89 @@
+{% extends "container_base.html" %}
+{% load static %}
+{% block title %}View Blood Requests - BloodConnect{% endblock %}
+{% block content %}
+  <div class="container" style="padding-top:30px; padding-bottom:50px;">
+    <div class="content-header">
+      <div>
+        <h1 class="content-title">Available Blood Requests</h1>
+        <p class="content-subtitle">
+          Showing <span id="requests-found-count" style="font-weight:700; color:var(--color-primary);">{{ requests|length }}</span> request{{ requests|length|pluralize }} matching your filters.
+        </p>
+      </div>
+      <a href="{% url 'blood_requests:create' %}" class="btn btn-primary btn-sm">➕ Post New Request</a>
+    </div>
+
+    <form method="get" class="filter-bar" data-autosubmit-form>
+      <div class="filter-search-box">
+        <input type="text" id="filter-search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search by patient name, hospital, city, REQ-ID..." data-autosubmit-search>
+      </div>
+      <select id="filter-blood-group" name="blood_group" class="filter-select" data-autosubmit>
+        <option value="">All Blood Groups</option>
+        {% for bg in blood_groups %}<option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}
+      </select>
+      <select id="filter-urgency" name="urgency" class="filter-select" data-autosubmit>
+        <option value="">All Urgency Levels</option>
+        {% for u in urgencies %}<option value="{{ u }}" {% if filters.urgency == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
+      </select>
+      <select id="filter-status" name="status" class="filter-select" data-autosubmit>
+        <option value="">All Statuses</option>
+        {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <input type="text" id="filter-city" name="city" value="{{ filters.city }}" class="filter-select" placeholder="Filter by City" style="min-width:130px;" data-autosubmit-search>
+      <input type="text" id="filter-district" name="district" value="{{ filters.district }}" class="filter-select" placeholder="District" style="min-width:120px;" data-autosubmit-search>
+      <noscript><button type="submit" class="btn btn-primary btn-sm">Filter</button></noscript>
+      {% if filters.q or filters.blood_group or filters.urgency or filters.status or filters.city or filters.district %}
+        <a href="{% url 'blood_requests:list' %}" class="btn btn-secondary btn-sm">Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="requests-grid" id="blood-requests-grid">
+      {% for req in requests %}
+        <div class="request-card">
+          <div class="req-card-top">
+            <div>
+              <span class="req-id">{{ req.code }}</span>
+              <h3 class="req-patient-name">{{ req.patient_name }}</h3>
+              <div class="req-hospital"><span>🏥</span> {{ req.hospital_name }}, {{ req.city }}{% if req.district %} ({{ req.district }}){% endif %}</div>
+            </div>
+            <div style="text-align:right;"><span class="badge badge-blood">{{ req.blood_group }}</span></div>
+          </div>
+
+          <div class="req-meta-row">
+            <div class="req-meta-item"><span>🩸</span> <strong>{{ req.units }}</strong> Unit(s)</div>
+            <div class="req-meta-item"><span>📅</span> Needed: <strong>{{ req.required_date|date:"M j, Y" }}</strong></div>
+            <div class="req-meta-item"><span>👥</span> <strong>{{ req.interest_count }}</strong> Interested Donor(s)</div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin: 8px 0 14px;">
+            <span class="badge {{ req.urgency_css }}">{{ req.urgency }} Urgency</span>
+            <span class="badge {{ req.status_css }}">{{ req.status }}</span>
+          </div>
+
+          <p style="font-size:13px; color:var(--color-text-muted); line-height:1.5; margin-bottom:14px; flex-grow:1;">
+            {{ req.description|default:"No additional details provided."|truncatechars:110 }}
+          </p>
+
+          <div class="req-actions">
+            <a href="{{ req.get_absolute_url }}" class="btn btn-outline btn-sm" style="flex:1;">View Details</a>
+            {% if req.requester_id == user.pk %}
+              <span class="btn btn-secondary btn-sm" style="flex:1; cursor:default;">Your Request</span>
+            {% elif req.user_accepted %}
+              <a href="{{ req.get_absolute_url }}" class="btn btn-secondary btn-sm" style="flex:1;">✓ Accepted</a>
+            {% elif req.is_accepting %}
+              {% include "blood_requests/_accept_button.html" with css="btn-primary btn-sm accept-flex" %}
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <div class="empty-icon">🔍</div>
+          <h3>No matching blood requests found</h3>
+          <p>Try adjusting your filters or search keywords.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% include "blood_requests/_accept_modal.html" %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/requests.js' %}"></script>{% endblock %}

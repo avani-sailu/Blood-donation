@@ -1,0 +1,193 @@
+{% extends "container_base.html" %}
+{% load static %}
+{% block title %}{{ req.code }} · {{ req.patient_name }} - BloodConnect{% endblock %}
+{% block content %}
+  <div class="container" style="padding-top:28px; padding-bottom:60px;">
+    <div style="margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'blood_requests:list' %}" class="btn btn-secondary btn-sm">← Back to All Requests</a>
+      <a href="{% url 'blood_requests:dashboard' %}" class="btn btn-outline btn-sm">Go to Dashboard</a>
+    </div>
+
+    <div id="request-details-container" class="detail-grid">
+      <!-- Left: request details -->
+      <div class="dash-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; gap:12px;">
+          <div>
+            <span class="badge status-open" style="margin-bottom:8px;">Request ID: {{ req.code }}</span>
+            <h1 style="font-size:28px;">{{ req.patient_name }}</h1>
+            <p style="color:var(--color-text-muted); font-size:14.5px;">🏥 {{ req.hospital_name }}</p>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge badge-blood" style="font-size:20px; padding:6px 16px;">{{ req.blood_group }}</span>
+            <div style="margin-top:6px;"><span class="badge {{ req.urgency_css }}">{{ req.urgency }} Urgency</span></div>
+          </div>
+        </div>
+
+        <div class="detail-facts">
+          <div>
+            <div style="font-size:12px; color:var(--color-text-muted); text-transform:uppercase;">Units Required</div>
+            <div style="font-size:18px; font-weight:800; color:var(--color-primary);">{{ req.units }} Unit(s)</div>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--color-text-muted); text-transform:uppercase;">Required By Date</div>
+            <div style="font-size:16px; font-weight:700;">{{ req.required_date|date:"M j, Y" }}</div>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--color-text-muted); text-transform:uppercase;">Current Status</div>
+            <div><span class="badge {{ req.status_css }}">{{ req.status }}</span></div>
+          </div>
+        </div>
+
+        <h3 style="font-size:17px; margin-bottom:8px;">Hospital & Location Details</h3>
+        <p style="font-size:14px; margin-bottom:16px; color:var(--color-text);">
+          <strong>Address:</strong> {{ req.hospital_address|default:"Not provided" }}<br>
+          <strong>City / District:</strong> {{ req.location }}
+        </p>
+
+        <h3 style="font-size:17px; margin-bottom:8px;">Case Description</h3>
+        <p style="font-size:14.5px; line-height:1.6; color:var(--color-text-muted); margin-bottom:24px;">
+          {{ req.description|default:"No additional details provided."|linebreaksbr }}
+        </p>
+
+        <div style="border-top:1px solid var(--color-border); padding-top:20px;">
+          {% if is_owner %}
+            <div class="alert alert-warning" style="font-size:13.5px;">
+              ℹ You created this blood request. Review interested donors on the right and select a suitable donor.
+            </div>
+            {% include "blood_requests/_owner_actions.html" with next=request.get_full_path %}
+          {% elif has_responded %}
+            <div style="background:#E8F5E9; border:1px solid #A5D6A7; padding:14px 18px; border-radius:var(--radius-md); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong style="color:var(--color-success);">✓ You have accepted this blood request</strong>
+                <p style="font-size:13px; color:var(--color-text-muted); margin-top:2px;">
+                  Your status: <span class="badge {{ my_acceptance.status_css }}">{{ my_acceptance.status }}</span>
+                  {% if my_acceptance.status == 'Interested' %}— the requester has been notified and can select you.{% endif %}
+                </p>
+              </div>
+              <div class="actions-row">
+                <form method="post" action="{% url 'messaging:start' %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ req.requester_id }}">
+                  <input type="hidden" name="request_id" value="{{ req.pk }}">
+                  <button type="submit" class="btn btn-outline btn-sm">💬 Open Chat</button>
+                </form>
+                {% if my_acceptance.can_withdraw %}
+                <form method="post" action="{% url 'blood_requests:withdraw' my_acceptance.pk %}" class="inline-form" data-confirm="Withdraw your interest in this request?">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">Withdraw</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          {% elif accept_block_reason %}
+            <div class="alert alert-info">{{ accept_block_reason }}
+              {% if not user.is_donor %} <a href="{% url 'accounts:profile' %}">Go to my profile →</a>{% endif %}
+            </div>
+          {% else %}
+            {% include "blood_requests/_accept_button.html" with css="btn-primary btn-lg btn-block" label="🩸 Accept This Blood Request" %}
+          {% endif %}
+
+          {% if not is_owner %}
+            <div style="margin-top:14px; text-align:right;">
+              <button type="button" class="btn btn-secondary btn-sm" data-modal-open="report-modal" style="font-size:11.5px;">🚩 Report this request</button>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right: requester contact + interested donors -->
+      <div>
+        <div class="dash-card" style="margin-bottom:20px;">
+          <h3 class="dash-card-title">Requester Information</h3>
+          <div style="margin-top:12px; font-size:14px;">
+            <p><strong>Name:</strong> {{ req.requester.full_name }}</p>
+            <p style="margin:6px 0;"><strong>Contact Phone:</strong>
+              {% if can_see_contact %}<a href="tel:{{ req.contact_number }}">{{ req.contact_number }}</a>
+              {% else %}<span style="color:var(--color-text-light);">Accept the request to view contact</span>{% endif %}
+            </p>
+            <p><strong>Location:</strong> {{ req.location }}</p>
+            <p style="margin-top:6px; font-size:12px; color:var(--color-text-light);">Posted {{ req.created_at|timesince }} ago</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">Interested Donors ({{ acceptances|length }})</h3>
+          </div>
+          {% if not can_see_donors %}
+            <p style="font-size:13px; color:var(--color-text-muted); text-align:center; padding:16px;">
+              {% if acceptances %}{{ acceptances|length }} donor{{ acceptances|length|pluralize }} {{ acceptances|length|pluralize:"has,have" }} offered to help. Donor details are visible to the requester only.
+              {% else %}No donors have accepted this request yet.{% endif %}
+            </p>
+          {% else %}
+            {% for a in acceptances %}
+              <div style="border:1px solid var(--color-border); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; background:{% if a.status == 'Selected' or a.status == 'Completed' %}#F1F8E9{% else %}white{% endif %};">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>{{ a.donor.full_name }}</strong>
+                  <span class="badge badge-blood" style="font-size:11px;">{{ a.donor.blood_group|default:"?" }}</span>
+                </div>
+                <div style="font-size:12px; color:var(--color-text-muted); margin:4px 0;">
+                  📍 {{ a.donor.location|default:"Location not set" }}
+                  {% with p=a.donor.donor_profile_or_none %}{% if p %} · <span style="color:{% if p.is_available %}var(--color-success){% else %}#757575{% endif %};">{% if p.is_available %}🟢 Available{% else %}⚪ Unavailable{% endif %}</span>{% endif %}{% endwith %}
+                </div>
+                <div style="font-size:12px; color:var(--color-text-muted); margin:4px 0;">{{ a.note|default:"Ready to donate" }}</div>
+                <div style="font-size:11px; color:var(--color-text-light); margin-bottom:8px;">
+                  Accepted {{ a.accepted_at|timesince }} ago · <span class="badge {{ a.status_css }}" style="font-size:10px;">{{ a.status }}</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  {% if is_owner %}
+                    {% if a.status == 'Selected' or a.status == 'Completed' %}
+                      <span class="btn btn-success btn-sm" style="flex:1; font-size:11px; padding:4px 6px; cursor:default;">✓ Selected</span>
+                    {% elif req.status == 'Donor Interested' or req.status == 'Donor Selected' %}
+                      <form method="post" action="{% url 'blood_requests:select_donor' req.pk a.pk %}" class="inline-form" style="flex:1;" data-confirm="Select {{ a.donor.full_name }} as the donor for this request?">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm btn-block" style="font-size:11px; padding:4px 6px;">Select Donor</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+                  {% with p=a.donor.donor_profile_or_none %}{% if p %}
+                    <a href="{{ p.get_absolute_url }}" class="btn btn-secondary btn-sm" style="font-size:11px; padding:4px 6px;">Profile</a>
+                  {% endif %}{% endwith %}
+                  {% if is_owner %}
+                  <form method="post" action="{% url 'messaging:start' %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ a.donor_id }}">
+                    <input type="hidden" name="request_id" value="{{ req.pk }}">
+                    <button type="submit" class="btn btn-secondary btn-sm" style="font-size:11px; padding:4px 6px;">💬 Chat</button>
+                  </form>
+                  {% endif %}
+                </div>
+              </div>
+            {% empty %}
+              <p style="font-size:13px; color:var(--color-text-muted); text-align:center; padding:16px;">No donors have accepted this request yet.</p>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% include "blood_requests/_accept_modal.html" %}
+
+  <div class="modal-overlay" id="report-modal">
+    <div class="modal-dialog">
+      <form method="post" action="{% url 'adminpanel:report_request' req.pk %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h3 class="modal-title">Report {{ req.code }}</h3>
+          <button type="button" class="modal-close" data-modal-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:13.5px; color:var(--color-text-muted); margin-bottom:12px;">Tell the administrators what is wrong with this request (fake, abusive, duplicate, already fulfilled…).</p>
+          <textarea name="reason" class="form-control" rows="4" maxlength="1000" required placeholder="Describe the problem"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Send Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/requests.js' %}"></script>{% endblock %}

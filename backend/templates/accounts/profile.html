@@ -1,0 +1,128 @@
+{% extends "app_base.html" %}
+{% block title %}User Profile - BloodConnect{% endblock %}
+{% block main %}
+  <div class="content-header">
+    <div>
+      <h1 class="content-title">My Profile & Settings</h1>
+      <p class="content-subtitle">Manage your personal information, donor eligibility status, and history.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- Left: avatar, donor status, password -->
+    <div>
+      <div class="dash-card" style="text-align:center;">
+        <div class="sidebar-avatar" id="prof-avatar-letter" style="width:72px; height:72px; font-size:32px; margin:0 auto 14px;">
+          {% if user.avatar %}<img src="{{ user.avatar.url }}" alt="Profile picture">{% else %}{{ user.initial }}{% endif %}
+        </div>
+        <h3 id="prof-header-name" style="font-size:20px; margin-bottom:4px;">{{ user.full_name }}</h3>
+        <p id="prof-header-role" style="font-size:13px; color:var(--color-text-muted); margin-bottom:6px;">{{ user.role_title }}</p>
+        <p style="font-size:12.5px; color:var(--color-text-muted); margin-bottom:14px;">
+          {% if user.blood_group %}<span class="badge badge-blood" style="font-size:11px;">{{ user.blood_group }}</span>{% endif %}
+          {% if user.location %}📍 {{ user.location }}{% endif %}
+        </p>
+
+        <div class="form-group" style="text-align:left;">
+          <label class="form-label" for="prof-avatar">Profile Picture</label>
+          <input type="file" id="prof-avatar" name="avatar" form="profile-form" accept="image/*" class="form-control {% if profile_form.avatar.errors %}is-invalid{% endif %}">
+          <div class="invalid-feedback {% if profile_form.avatar.errors %}show{% endif %}">{{ profile_form.avatar.errors|join:" " }}</div>
+          {% if profile_form.avatar.errors %}<small style="color:var(--color-text-muted);">Please choose the picture again.</small>{% endif %}
+        </div>
+
+        <div style="background:#FFF5F5; border:1px solid #FFCDD2; border-radius:var(--radius-md); padding:16px; text-align:left;">
+          <label class="checkbox-label" style="font-weight:700;">
+            <input type="checkbox" id="prof-donor-toggle" name="is_available" form="profile-form" {% if profile_form.is_available.value %}checked{% endif %}>
+            <span>Available for Emergency Blood Donation</span>
+          </label>
+          <p style="font-size:12px; color:var(--color-text-muted); margin-top:6px; margin-left:26px;">
+            {% if donor_profile %}Toggle off if you are temporarily unavailable, traveling, or recovering.
+            {% else %}Tick this and save to register as a blood donor.{% endif %}
+          </p>
+          {% if donor_profile %}
+          <p style="font-size:12px; margin-top:8px; margin-left:26px;">
+            Donor status: <strong style="color:{% if donor_profile.is_available %}var(--color-success){% else %}#757575{% endif %};">{{ donor_profile.availability_status }}</strong>
+            · {{ donor_profile.total_donations }} donation{{ donor_profile.total_donations|pluralize }}
+            {% if donor_profile.last_donation_date %}· last on {{ donor_profile.last_donation_date|date:"M j, Y" }}{% endif %}
+          </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="dash-card" id="settings">
+        <h3 class="dash-card-title">Security & Password</h3>
+        <form id="change-password-form" method="post" style="margin-top:14px;" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="password">
+          <div class="form-group">
+            <label class="form-label" for="pass-current">Current Password</label>
+            <input type="password" id="pass-current" name="old_password" class="form-control {% if password_form.old_password.errors %}is-invalid{% endif %}" placeholder="••••••••" autocomplete="current-password" required>
+            <div class="invalid-feedback {% if password_form.old_password.errors %}show{% endif %}">{{ password_form.old_password.errors|join:" " }}</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pass-new">New Password</label>
+            <input type="password" id="pass-new" name="new_password1" class="form-control {% if password_form.new_password1.errors %}is-invalid{% endif %}" placeholder="••••••••" autocomplete="new-password" required>
+            <div class="invalid-feedback {% if password_form.new_password1.errors %}show{% endif %}">{{ password_form.new_password1.errors|join:" " }}</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pass-confirm">Confirm New Password</label>
+            <input type="password" id="pass-confirm" name="new_password2" class="form-control {% if password_form.new_password2.errors %}is-invalid{% endif %}" placeholder="••••••••" autocomplete="new-password" required>
+            <div class="invalid-feedback {% if password_form.new_password2.errors %}show{% endif %}">{{ password_form.new_password2.errors|join:" " }}</div>
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm btn-block">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: personal info + donation history -->
+    <div>
+      <div class="dash-card">
+        <h3 class="dash-card-title" style="margin-bottom:18px;">Personal & Contact Information</h3>
+        <form id="profile-form" method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="profile">
+          <div class="form-row">
+            {% include "_input.html" with field=profile_form.full_name id="prof-name" label="Full Name" required=True %}
+            <div class="form-group">
+              <label class="form-label" for="prof-email">Email (Read-only)</label>
+              <input type="email" id="prof-email" class="form-control" value="{{ user.email }}" disabled style="background:#ECEFF1;">
+            </div>
+          </div>
+          <div class="form-row">
+            {% include "_input.html" with field=profile_form.phone id="prof-phone" type="tel" label="Phone Number" required=True %}
+            {% include "_select.html" with field=profile_form.blood_group id="prof-blood-group" label="Blood Group" required=True %}
+          </div>
+          <div class="form-row-3">
+            {% include "_input.html" with field=profile_form.state id="prof-state" label="State" %}
+            {% include "_input.html" with field=profile_form.district id="prof-district" label="District" %}
+            {% include "_input.html" with field=profile_form.city id="prof-city" label="City" %}
+          </div>
+          {% include "_input.html" with field=profile_form.address id="prof-address" label="Street Address" %}
+          <div style="text-align:right; margin-top:20px;">
+            <button type="submit" class="btn btn-primary btn-sm">Save Profile Changes</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="dash-card">
+        <h3 class="dash-card-title">My Verified Donation History</h3>
+        <div class="table-responsive" style="margin-top:14px;">
+          <table class="data-table">
+            <thead><tr><th>Hospital / Center</th><th>Date</th><th>Units</th><th>Status</th></tr></thead>
+            <tbody id="profile-donation-history">
+              {% for r in history %}
+                <tr>
+                  <td><strong>{{ r.hospital_name }}</strong>{% if r.request %}<div style="font-size:12px; color:var(--color-text-muted);">{{ r.request.code }}</div>{% endif %}</td>
+                  <td>{{ r.donation_date|date:"M j, Y" }}</td>
+                  <td>{{ r.units }} Unit(s)</td>
+                  <td><span class="badge status-completed">{{ r.status }}</span></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" style="text-align:center; padding:20px; color:var(--color-text-muted);">No recorded past donations for this account.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
